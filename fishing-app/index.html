@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fishing App</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Fish data inline
+      const fishDatabase = {
+        "Alabama": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning (5-9 AM)", "Late Evening (6-9 PM)", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms (watermelon, green pumpkin)", "Crankbaits (shad patterns)", "Spinnerbaits (white, chartreuse)", "Jigs (brown, black with blue)", "Topwater lures (frogs, poppers)"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs (1/32-1/8 oz)", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Bluegill": {
+            bestTimes: ["Mid-morning", "Afternoon", "Calm days"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Fly fishing (small poppers)", "Spinners (tiny)", "Small plastic worms"],
+            bait: ["Worms", "Crickets", "Small insects", "Bread"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait", "Live minnows"]
+          }
+        },
+        "Alaska": {
+          "Salmon (King)": {
+            bestTimes: ["Early Morning", "Late Evening", "High Tide"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Large spoons", "Plugs (large)", "Fly fishing (large streamers)", "Trolling lures"],
+            bait: ["Herring", "Salmon eggs", "Sand lance", "Smelt"]
+          },
+          "Halibut": {
+            bestTimes: ["Slack tide", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "40-50°F", summer: "45-55°F", fall: "40-50°F", winter: "35-45°F" },
+            lures: ["Jigs (heavy)", "Circle hooks with bait", "Trolling rigs"],
+            bait: ["Herring", "Octopus", "Salmon bellies", "Cod"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners (mepps, rooster tails)", "Spoons (kastmaster, phoebe)", "Fly fishing (nymphs, dry flies)"],
+            bait: ["Salmon eggs", "Nightcrawlers", "Corn", "Small minnows"]
+          }
+        },
+        "Arizona": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "50-60°F", summer: "60-70°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Arkansas": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "California": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "60-70°F", fall: "55-65°F", winter: "45-55°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          }
+        },
+        "Colorado": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Insects"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          },
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish"]
+          }
+        },
+        "Connecticut": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "60-70°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "PowerBait", "Insects"]
+          }
+        },
+        "Florida": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "55-65°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad", "Golden shiners"]
+          },
+          "Snook": {
+            bestTimes: ["Early Morning", "Late Evening", "Night", "Moving tides"],
+            bestTemperatures: { spring: "70-80°F", summer: "80-85°F", fall: "70-80°F", winter: "65-75°F" },
+            lures: ["Topwater plugs", "Swimbaits", "Jigs", "Fly fishing"],
+            bait: ["Live pinfish", "Shrimp", "Mullet", "Crabs"]
+          },
+          "Redfish": {
+            bestTimes: ["Early Morning", "Late Evening", "Incoming tides"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "60-70°F" },
+            lures: ["Gold spoons", "Soft plastics", "Topwater plugs", "Fly fishing"],
+            bait: ["Shrimp", "Crabs", "Mullet", "Pinfish"]
+          }
+        },
+        "Georgia": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Hawaii": {
+          "Mahi-Mahi": {
+            bestTimes: ["Early Morning", "Late Afternoon"],
+            bestTemperatures: { spring: "75-85°F", summer: "80-85°F", fall: "75-85°F", winter: "70-80°F" },
+            lures: ["Trolling lures", "Skirted lures", "Surface poppers"],
+            bait: ["Live baitfish", "Squid", "Flying fish"]
+          },
+          "Tuna": {
+            bestTimes: ["Early Morning", "Late Afternoon"],
+            bestTemperatures: { spring: "70-80°F", summer: "75-85°F", fall: "70-80°F", winter: "65-75°F" },
+            lures: ["Trolling lures", "Feather lures", "Jigs", "Plugs"],
+            bait: ["Live baitfish", "Squid", "Strip bait"]
+          },
+          "Wahoo": {
+            bestTimes: ["Early Morning", "Late Afternoon", "High speed trolling"],
+            bestTemperatures: { spring: "70-80°F", summer: "75-85°F", fall: "70-80°F", winter: "65-75°F" },
+            lures: ["High-speed trolling lures", "Rigged ballyhoo", "Jet heads"],
+            bait: ["Rigged ballyhoo", "Squid", "Mullet"]
+          }
+        },
+        "Idaho": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "60-70°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          }
+        },
+        "Illinois": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs (1/8-1/4 oz)", "Crankbaits (minnow patterns)", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Indiana": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Iowa": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Kansas": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Bluegill": {
+            bestTimes: ["Mid-morning", "Afternoon", "Calm days"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Fly fishing (small poppers)", "Spinners (tiny)", "Small plastic worms"],
+            bait: ["Worms", "Crickets", "Small insects", "Bread"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "65-75°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          },
+          "White Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "During spawning runs"],
+            bestTemperatures: { spring: "50-60°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Small crankbaits", "Jigs", "Spinners", "Spoons"],
+            bait: ["Minnows", "Shad", "Worms"]
+          },
+          "Wiper (Hybrid Striped Bass)": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Medium crankbaits", "Jigs", "Topwater lures", "Spinnerbaits"],
+            bait: ["Live shad", "Large minnows", "Nightcrawlers"]
+          }
+        },
+        "Kentucky": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Kentucky Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Jigs", "Crankbaits", "Spinnerbaits", "Plastic worms"],
+            bait: ["Crayfish", "Minnows", "Nightcrawlers"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Bluegill": {
+            bestTimes: ["Mid-morning", "Afternoon", "Calm days"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Fly fishing (small poppers)", "Spinners (tiny)", "Small plastic worms"],
+            bait: ["Worms", "Crickets", "Small insects", "Bread"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Gizzard shad", "Threadfin shad"]
+          },
+          "Muskellunge (Muskie)": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Large bucktails", "Muskie plugs", "Large spinnerbaits", "Jerkbaits"],
+            bait: ["Large suckers", "Live baitfish", "Large minnows"]
+          }
+        },
+        "Louisiana": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "55-65°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad", "Golden shiners"]
+          },
+          "Redfish": {
+            bestTimes: ["Early Morning", "Late Evening", "Incoming tides"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "60-70°F" },
+            lures: ["Gold spoons", "Soft plastics", "Topwater plugs", "Fly fishing"],
+            bait: ["Shrimp", "Crabs", "Mullet", "Pinfish"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "65-75°F", winter: "55-65°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait", "Worms"]
+          }
+        },
+        "Maine": {
+          "Brook Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Small spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "Insects", "Small minnows", "Salmon eggs"]
+          },
+          "Landlocked Salmon": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "55-65°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Trolling flies", "Spoons", "Plugs", "Streamers"],
+            bait: ["Smelt", "Shiners", "Salmon eggs"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          }
+        },
+        "Maryland": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Bluefish": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "55-65°F", winter: "45-55°F" },
+            lures: ["Metal spoons", "Plugs", "Jigs", "Trolling lures"],
+            bait: ["Mullet", "Bunker", "Squid", "Shrimp"]
+          }
+        },
+        "Massachusetts": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Bluefish": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Metal spoons", "Plugs", "Jigs", "Trolling lures"],
+            bait: ["Mullet", "Bunker", "Squid", "Shrimp"]
+          }
+        },
+        "Michigan": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          }
+        },
+        "Minnesota": {
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Northern Pike": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Large spoons", "Bucktail spinners", "Swimbaits (large)", "Topwater lures"],
+            bait: ["Large minnows", "Suckers", "Perch", "Crayfish"]
+          },
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          }
+        },
+        "Mississippi": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Missouri": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits (crawfish patterns)"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Spotted Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Jigs", "Crankbaits", "Spinnerbaits", "Plastic worms"],
+            bait: ["Crayfish", "Minnows", "Nightcrawlers"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Bluegill": {
+            bestTimes: ["Mid-morning", "Afternoon", "Calm days"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Fly fishing (small poppers)", "Spinners (tiny)", "Small plastic worms"],
+            bait: ["Worms", "Crickets", "Small insects", "Bread"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs (1/8-1/4 oz)", "Crankbaits (minnow patterns)", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          }
+        },
+        "Montana": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Insects"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          },
+          "Cutthroat Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Dry flies", "Nymphs", "Small spinners", "Spoons"],
+            bait: ["Grasshoppers", "Crickets", "Worms", "Salmon eggs"]
+          }
+        },
+        "Nebraska": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "70-80°F", fall: "60-70°F", winter: "35-45°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Nevada": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "75-85°F", fall: "65-75°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "New Hampshire": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Brook Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Small spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "Insects", "Small minnows", "Salmon eggs"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          }
+        },
+        "New Jersey": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "70-80°F", fall: "60-70°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Bluefish": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "55-65°F", winter: "45-55°F" },
+            lures: ["Metal spoons", "Plugs", "Jigs", "Trolling lures"],
+            bait: ["Mullet", "Bunker", "Squid", "Shrimp"]
+          }
+        },
+        "New Mexico": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "75-85°F", fall: "65-75°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "New York": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          }
+        },
+        "North Carolina": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "North Dakota": {
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Northern Pike": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Large spoons", "Bucktail spinners", "Swimbaits (large)", "Topwater lures"],
+            bait: ["Large minnows", "Suckers", "Perch", "Crayfish"]
+          },
+          "Perch": {
+            bestTimes: ["Morning", "Afternoon", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Small spinners", "Jigs", "Small crankbaits", "Drop shot rigs"],
+            bait: ["Worms", "Small minnows", "Maggots"]
+          }
+        },
+        "Ohio": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Oklahoma": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "75-85°F", fall: "65-75°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Oregon": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Salmon": {
+            bestTimes: ["Early Morning", "Late Evening", "High Tide"],
+            bestTemperatures: { spring: "50-60°F", summer: "55-65°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large spoons", "Plugs", "Fly fishing (large streamers)", "Trolling lures"],
+            bait: ["Herring", "Salmon eggs", "Sand lance", "Smelt"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          }
+        },
+        "Pennsylvania": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "PowerBait", "Insects"]
+          }
+        },
+        "Rhode Island": {
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Bluefish": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "55-65°F", winter: "45-55°F" },
+            lures: ["Metal spoons", "Plugs", "Jigs", "Trolling lures"],
+            bait: ["Mullet", "Bunker", "Squid", "Shrimp"]
+          },
+          "Fluke": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "55-65°F", summer: "65-75°F", fall: "55-65°F", winter: "45-55°F" },
+            lures: ["Bucktail jigs", "Squid rigs", "Spinner rigs"],
+            bait: ["Squid", "Minnows", "Killifish", "Sand eels"]
+          }
+        },
+        "South Carolina": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Redfish": {
+            bestTimes: ["Early Morning", "Late Evening", "Incoming tides"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "60-70°F" },
+            lures: ["Gold spoons", "Soft plastics", "Topwater plugs", "Fly fishing"],
+            bait: ["Shrimp", "Crabs", "Mullet", "Pinfish"]
+          }
+        },
+        "South Dakota": {
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          },
+          "Northern Pike": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Large spoons", "Bucktail spinners", "Swimbaits (large)", "Topwater lures"],
+            bait: ["Large minnows", "Suckers", "Perch", "Crayfish"]
+          },
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          }
+        },
+        "Tennessee": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait"]
+          }
+        },
+        "Texas": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad", "Golden shiners"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Guadalupe Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "60-70°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Small crankbaits", "Tube baits", "Drop shot rigs", "Small spinnerbaits"],
+            bait: ["Crayfish", "Minnows", "Insects", "Worms"]
+          },
+          "White Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "During spawning runs"],
+            bestTemperatures: { spring: "55-65°F", summer: "75-85°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Small crankbaits", "Jigs", "Spinners", "Spoons"],
+            bait: ["Minnows", "Shad", "Worms"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "50-60°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Gizzard shad", "Threadfin shad"]
+          },
+          "Hybrid Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "50-60°F" },
+            lures: ["Medium crankbaits", "Jigs", "Topwater lures", "Spinnerbaits"],
+            bait: ["Live shad", "Large minnows", "Nightcrawlers"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          },
+          "Bluegill": {
+            bestTimes: ["Mid-morning", "Afternoon", "Calm days"],
+            bestTemperatures: { spring: "60-70°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Fly fishing (small poppers)", "Spinners (tiny)", "Small plastic worms"],
+            bait: ["Worms", "Crickets", "Small insects", "Bread"]
+          },
+          "Catfish": {
+            bestTimes: ["Night", "Early Morning", "Late Evening"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "65-75°F", winter: "50-60°F" },
+            lures: ["Bottom rigs", "Carolina rigs"],
+            bait: ["Chicken liver", "Stink bait", "Nightcrawlers", "Cut bait", "Worms"]
+          },
+          "Alligator Gar": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "70-80°F", winter: "55-65°F" },
+            lures: ["Large topwater plugs", "Rat-L-Traps", "Large spoons"],
+            bait: ["Live mullet", "Cut bait", "Large minnows", "Shad"]
+          },
+          "Redfish": {
+            bestTimes: ["Early Morning", "Late Evening", "Incoming tides"],
+            bestTemperatures: { spring: "65-75°F", summer: "80-90°F", fall: "70-80°F", winter: "60-70°F" },
+            lures: ["Gold spoons", "Soft plastics", "Topwater plugs", "Fly fishing"],
+            bait: ["Shrimp", "Crabs", "Mullet", "Pinfish"]
+          },
+          "Speckled Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Moving tides"],
+            bestTemperatures: { spring: "65-75°F", summer: "75-85°F", fall: "70-80°F", winter: "60-70°F" },
+            lures: ["Soft plastics", "Topwater plugs", "Spoons", "MirrOlures"],
+            bait: ["Live shrimp", "Pigfish", "Mullet", "Croakers"]
+          }
+        },
+        "Utah": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "PowerBait", "Fly fishing"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          },
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish"]
+          }
+        },
+        "Vermont": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "PowerBait", "Insects"]
+          }
+        },
+        "Virginia": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-80°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Striped Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large plugs", "Swimbaits", "Jigs", "Trolling lures"],
+            bait: ["Live baitfish", "Anchovies", "Sardines", "Bloodworms"]
+          },
+          "Crappie": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "55-65°F", summer: "70-75°F", fall: "60-70°F", winter: "45-55°F" },
+            lures: ["Small jigs", "Tube jigs", "Spinners (small)", "Small crankbaits"],
+            bait: ["Minnows (small)", "Wax worms", "Insects"]
+          }
+        },
+        "Washington": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Salmon": {
+            bestTimes: ["Early Morning", "Late Evening", "High Tide"],
+            bestTemperatures: { spring: "50-60°F", summer: "55-65°F", fall: "50-60°F", winter: "40-50°F" },
+            lures: ["Large spoons", "Plugs", "Fly fishing (large streamers)", "Trolling lures"],
+            bait: ["Herring", "Salmon eggs", "Sand lance", "Smelt"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          }
+        },
+        "West Virginia": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "50-60°F", summer: "65-75°F", fall: "55-65°F", winter: "40-50°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["Worms", "PowerBait", "Insects"]
+          }
+        },
+        "Wisconsin": {
+          "Largemouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Night"],
+            bestTemperatures: { spring: "45-55°F", summer: "65-75°F", fall: "55-65°F", winter: "35-45°F" },
+            lures: ["Plastic worms", "Crankbaits", "Spinnerbaits", "Jigs", "Topwater lures"],
+            bait: ["Live minnows", "Nightcrawlers", "Crayfish", "Shad"]
+          },
+          "Smallmouth Bass": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast days"],
+            bestTemperatures: { spring: "45-55°F", summer: "60-70°F", fall: "50-60°F", winter: "35-45°F" },
+            lures: ["Tube baits", "Drop shot rigs", "Ned rigs", "Crankbaits"],
+            bait: ["Crayfish", "Minnows", "Leeches", "Insects"]
+          },
+          "Walleye": {
+            bestTimes: ["Dawn", "Dusk", "Night", "Overcast days"],
+            bestTemperatures: { spring: "40-50°F", summer: "60-70°F", fall: "50-60°F", winter: "30-40°F" },
+            lures: ["Jigs", "Crankbaits", "Spinner rigs", "Blade baits"],
+            bait: ["Nightcrawlers", "Minnows", "Leeches"]
+          }
+        },
+        "Wyoming": {
+          "Rainbow Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing", "Small plugs"],
+            bait: ["PowerBait", "Nightcrawlers", "Salmon eggs", "Corn"]
+          },
+          "Brown Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Overcast"],
+            bestTemperatures: { spring: "45-55°F", summer: "50-60°F", fall: "45-55°F", winter: "35-45°F" },
+            lures: ["Spinners", "Spoons", "Fly fishing (streamers)", "Minnow plugs"],
+            bait: ["Nightcrawlers", "Minnows", "Crickets", "Salmon eggs"]
+          },
+          "Cutthroat Trout": {
+            bestTimes: ["Early Morning", "Late Evening", "Cloudy days"],
+            bestTemperatures: { spring: "40-50°F", summer: "50-60°F", fall: "40-50°F", winter: "30-40°F" },
+            lures: ["Dry flies", "Nymphs", "Small spinners", "Spoons"],
+            bait: ["Grasshoppers", "Crickets", "Worms", "Salmon eggs"]
+          }
+        }
+      };
+
+      const stateCoordinates = {
+        "Alabama": { lat: 32.3, lng: -86.9, zoom: 6 },
+        "Alaska": { lat: 64.0, lng: -150.0, zoom: 4 },
+        "Arizona": { lat: 34.0, lng: -111.1, zoom: 6 },
+        "Arkansas": { lat: 34.7, lng: -92.3, zoom: 6 },
+        "California": { lat: 36.8, lng: -119.4, zoom: 6 },
+        "Colorado": { lat: 39.1, lng: -105.5, zoom: 6 },
+        "Connecticut": { lat: 41.6, lng: -72.7, zoom: 7 },
+        "Florida": { lat: 27.7, lng: -81.5, zoom: 6 },
+        "Georgia": { lat: 32.2, lng: -82.9, zoom: 6 },
+        "Hawaii": { lat: 20.7, lng: -156.4, zoom: 7 },
+        "Idaho": { lat: 44.4, lng: -114.4, zoom: 6 },
+        "Illinois": { lat: 40.0, lng: -89.0, zoom: 6 },
+        "Indiana": { lat: 40.3, lng: -86.0, zoom: 6 },
+        "Iowa": { lat: 42.0, lng: -93.6, zoom: 6 },
+        "Kansas": { lat: 39.0, lng: -98.5, zoom: 6 },
+        "Kentucky": { lat: 37.8, lng: -84.3, zoom: 6 },
+        "Louisiana": { lat: 31.0, lng: -91.9, zoom: 6 },
+        "Maine": { lat: 45.3, lng: -69.0, zoom: 6 },
+        "Maryland": { lat: 39.0, lng: -76.7, zoom: 6 },
+        "Massachusetts": { lat: 42.4, lng: -71.4, zoom: 6 },
+        "Michigan": { lat: 44.3, lng: -84.5, zoom: 6 },
+        "Minnesota": { lat: 46.0, lng: -94.0, zoom: 6 },
+        "Mississippi": { lat: 32.7, lng: -89.7, zoom: 6 },
+        "Missouri": { lat: 38.6, lng: -92.2, zoom: 6 },
+        "Montana": { lat: 46.9, lng: -110.4, zoom: 6 },
+        "Nebraska": { lat: 41.5, lng: -99.9, zoom: 6 },
+        "Nevada": { lat: 38.8, lng: -117.0, zoom: 6 },
+        "New Hampshire": { lat: 43.2, lng: -71.5, zoom: 6 },
+        "New Jersey": { lat: 40.1, lng: -74.4, zoom: 6 },
+        "New Mexico": { lat: 34.5, lng: -106.0, zoom: 6 },
+        "New York": { lat: 43.0, lng: -75.0, zoom: 6 },
+        "North Carolina": { lat: 35.5, lng: -79.0, zoom: 6 },
+        "North Dakota": { lat: 47.5, lng: -100.5, zoom: 6 },
+        "Ohio": { lat: 40.4, lng: -82.9, zoom: 6 },
+        "Oklahoma": { lat: 35.5, lng: -97.5, zoom: 6 },
+        "Oregon": { lat: 44.0, lng: -120.5, zoom: 6 },
+        "Pennsylvania": { lat: 41.2, lng: -77.2, zoom: 6 },
+        "Rhode Island": { lat: 41.6, lng: -71.4, zoom: 7 },
+        "South Carolina": { lat: 34.0, lng: -80.9, zoom: 6 },
+        "South Dakota": { lat: 44.3, lng: -100.0, zoom: 6 },
+        "Tennessee": { lat: 35.9, lng: -86.6, zoom: 6 },
+        "Texas": { lat: 31.0, lng: -99.0, zoom: 6 },
+        "Utah": { lat: 39.3, lng: -111.6, zoom: 6 },
+        "Vermont": { lat: 44.3, lng: -72.6, zoom: 6 },
+        "Virginia": { lat: 37.5, lng: -78.6, zoom: 6 },
+        "Washington": { lat: 47.4, lng: -121.5, zoom: 6 },
+        "West Virginia": { lat: 38.6, lng: -80.5, zoom: 6 },
+        "Wisconsin": { lat: 44.5, lng: -89.5, zoom: 6 },
+        "Wyoming": { lat: 43.1, lng: -107.3, zoom: 6 }
+      };
+    </script>
+    <style>
+      body {
+        background: linear-gradient(135deg, #0c1445 0%, #1e3a8a 50%, #0c1445 100%);
+        min-height: 100vh;
+      }
+      .water-texture {
+        background-image: 
+          radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 40% 40%, rgba(29, 78, 216, 0.05) 0%, transparent 50%);
+      }
+      #map {
+        height: 400px;
+        border-radius: 0.5rem;
+        border: 2px solid rgba(59, 130, 246, 0.3);
+      }
+      .glass-effect {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+      }
+      .wave-animation {
+        animation: wave 3s ease-in-out infinite;
+      }
+      @keyframes wave {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+    </style>
+  </head>
+  <body class="water-texture">
+    <div id="root"></div>
+  <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      const FishingApp = () => {
+        const [selectedRegion, setSelectedRegion] = useState('');
+        const [selectedFish, setSelectedFish] = useState('');
+        const [map, setMap] = useState(null);
+        const [marker, setMarker] = useState(null);
+        const [fishInfo, setFishInfo] = useState(null);
+
+        useEffect(() => {
+          // Initialize map
+          if (!map && window.L) {
+            const leafletMap = L.map('map').setView([40.0, -100.0], 2);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap contributors'
+            }).addTo(leafletMap);
+
+            leafletMap.on('click', function(e) {
+              handleMapClick(e.latlng);
+            });
+
+            setMap(leafletMap);
+          }
+        }, []);
+
+        const handleMapClick = (latlng) => {
+          // Remove existing marker
+          if (marker && map) {
+            map.removeLayer(marker);
+          }
+
+          // Add new marker
+          if (map) {
+            const newMarker = L.marker([latlng.lat, latlng.lng]).addTo(map);
+            setMarker(newMarker);
+          }
+
+          // Determine region based on coordinates
+          const region = getRegionFromCoordinates(latlng);
+          setSelectedRegion(region);
+          setSelectedFish('');
+          setFishInfo(null);
+        };
+
+        const getRegionFromCoordinates = (latlng) => {
+          // Simplified state detection based on coordinates
+          const lat = latlng.lat;
+          const lng = latlng.lng;
+          
+          // Gulf Coast states
+          if (lat >= 25 && lat <= 33 && lng >= -100 && lng <= -80) {
+            if (lng >= -94 && lng <= -80) return "Florida";
+            if (lng >= -94 && lng <= -89) return "Alabama";
+            if (lng >= -91 && lng <= -89) return "Mississippi";
+            if (lng >= -94 && lng <= -90) return "Louisiana";
+            if (lng >= -100 && lng <= -93) return "Texas";
+          }
+          
+          // East Coast
+          if (lat >= 24 && lat <= 47 && lng >= -80 && lng <= -67) {
+            if (lat >= 38 && lat <= 47) return "Maine";
+            if (lat >= 41 && lat <= 43 && lng >= -74 && lng <= -71) return "Massachusetts";
+            if (lat >= 40 && lat <= 42 && lng >= -74 && lng <= -71) return "Connecticut";
+            if (lat >= 40 && lat <= 42 && lng >= -75 && lng <= -73) return "New York";
+            if (lat >= 38 && lat <= 40 && lng >= -77 && lng <= -75) return "Maryland";
+            if (lat >= 36 && lat <= 39 && lng >= -78 && lng <= -75) return "Virginia";
+            if (lat >= 34 && lat <= 36 && lng >= -80 && lng <= -76) return "North Carolina";
+            if (lat >= 32 && lat <= 35 && lng >= -83 && lng <= -78) return "South Carolina";
+            if (lat >= 30 && lat <= 33 && lng >= -85 && lng <= -80) return "Georgia";
+          }
+          
+          // Midwest
+          if (lat >= 36 && lat <= 49 && lng >= -100 && lng <= -80) {
+            if (lat >= 42 && lat <= 47 && lng >= -90 && lng <= -82) return "Michigan";
+            if (lat >= 44 && lat <= 49 && lng >= -97 && lng <= -90) return "Minnesota";
+            if (lat >= 40 && lat <= 43 && lng >= -91 && lng <= -87) return "Wisconsin";
+            if (lat >= 37 && lat <= 43 && lng >= -91 && lng <= -82) return "Illinois";
+            if (lat >= 40 && lat <= 43 && lng >= -88 && lng <= -84) return "Indiana";
+            if (lat >= 40 && lat <= 44 && lng >= -96 && lng <= -90) return "Iowa";
+            if (lat >= 39 && lat <= 41 && lng >= -102 && lng <= -94) return "Nebraska";
+            if (lat >= 37 && lat <= 40 && lng >= -102 && lng <= -94) return "Kansas";
+            if (lat >= 36 && lat <= 39 && lng >= -89 && lng <= -81) return "Kentucky";
+            if (lat >= 35 && lat <= 40 && lng >= -90 && lng <= -82) return "Tennessee";
+            if (lat >= 36 && lat <= 40 && lng >= -94 && lng <= -89) return "Missouri";
+            if (lat >= 44 && lat <= 49 && lng >= -104 && lng <= -96) return "North Dakota";
+            if (lat >= 42 && lat <= 45 && lng >= -104 && lng <= -96) return "South Dakota";
+            if (lat >= 38 && lat <= 42 && lng >= -82 && lng <= -77) return "Ohio";
+            if (lat >= 38 && lat <= 41 && lng >= -87 && lng <= -81) return "West Virginia";
+            if (lat >= 39 && lat <= 42 && lng >= -80 && lng <= -74) return "Pennsylvania";
+          }
+          
+          // Mountain West
+          if (lat >= 31 && lat <= 49 && lng >= -120 && lng <= -100) {
+            if (lat >= 37 && lat <= 41 && lng >= -109 && lng <= -102) return "Colorado";
+            if (lat >= 31 && lat <= 37 && lng >= -114 && lng <= -109) return "Arizona";
+            if (lat >= 31 && lat <= 37 && lng >= -109 && lng <= -103) return "New Mexico";
+            if (lat >= 41 && lat <= 45 && lng >= -114 && lng <= -111) return "Idaho";
+            if (lat >= 41 && lat <= 45 && lng >= -117 && lng <= -111) return "Utah";
+            if (lat >= 38 && lat <= 45 && lng >= -120 && lng <= -114) return "Nevada";
+            if (lat >= 41 && lat <= 49 && lng >= -117 && lng <= -104) return "Montana";
+            if (lat >= 40 && lat <= 45 && lng >= -111 && lng <= -104) return "Wyoming";
+          }
+          
+          // West Coast
+          if (lat >= 32 && lat <= 49 && lng >= -125 && lng <= -114) {
+            if (lat >= 42 && lat <= 49 && lng >= -125 && lng <= -116) return "Oregon";
+            if (lat >= 32 && lat <= 42 && lng >= -125 && lng <= -114) return "California";
+            if (lat >= 45 && lat <= 49 && lng >= -122 && lng <= -116) return "Washington";
+          }
+          
+          // Northeast
+          if (lat >= 42 && lat <= 47 && lng >= -74 && lng <= -71) {
+            if (lat >= 42 && lat <= 45 && lng >= -73 && lng <= -71) return "Vermont";
+            if (lat >= 43 && lat <= 45 && lng >= -73 && lng <= -71) return "New Hampshire";
+            if (lat >= 41 && lat <= 42 && lng >= -72 && lng <= -71) return "Rhode Island";
+          }
+          
+          // Special cases
+          if (lat >= 58 && lat <= 71 && lng >= -178 && lng <= -130) return "Alaska";
+          if (lat >= 18 && lat <= 23 && lng >= -161 && lng <= -154) return "Hawaii";
+          
+          return "Texas"; // Default fallback
+        };
+
+        const handleFishSelection = (fishName) => {
+          setSelectedFish(fishName);
+          if (selectedRegion && fishDatabase[selectedRegion][fishName]) {
+            setFishInfo(fishDatabase[selectedRegion][fishName]);
+          }
+        };
+
+        const getFishForRegion = () => {
+          if (!selectedRegion || !fishDatabase[selectedRegion]) return [];
+          return Object.keys(fishDatabase[selectedRegion]);
+        };
+
+        const focusOnRegion = (region) => {
+          if (map && stateCoordinates[region]) {
+            const coords = stateCoordinates[region];
+            map.setView([coords.lat, coords.lng], coords.zoom);
+          }
+        };
+
+        return (
+          <div className="min-h-screen p-4">
+            <div className="max-w-7xl mx-auto">
+              {/* Header */}
+              <header className="text-center mb-8 wave-animation">
+                <h1 className="text-5xl font-bold text-blue-300 mb-2">🎣 Fishing Companion</h1>
+                <p className="text-blue-200 text-lg">Click on the map to select your fishing state</p>
+              </header>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Map Section */}
+                <div className="glass-effect rounded-lg p-6">
+                  <h2 className="text-2xl font-semibold text-blue-300 mb-4">📍 Select Fishing Location</h2>
+                  <div id="map" className="mb-4"></div>
+                  
+                  {selectedRegion && (
+                    <div className="mt-4 p-4 bg-blue-900/30 rounded-lg">
+                      <p className="text-blue-200 mb-2">
+                        <span className="font-semibold">Selected State:</span> {selectedRegion}
+                      </p>
+                      <button
+                        onClick={() => focusOnRegion(selectedRegion)}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                      >
+                        Focus on {selectedRegion}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Fish Selection Section */}
+                <div className="glass-effect rounded-lg p-6">
+                  <h2 className="text-2xl font-semibold text-blue-300 mb-4">🐟 Select Fish Species</h2>
+                  
+                  {selectedRegion ? (
+                    <div>
+                      <select
+                        value={selectedFish}
+                        onChange={(e) => handleFishSelection(e.target.value)}
+                        className="w-full p-3 bg-slate-800 text-blue-200 border border-blue-500/30 rounded-lg focus:outline-none focus:border-blue-400"
+                      >
+                        <option value="">Choose a fish species...</option>
+                        {getFishForRegion().map(fish => (
+                          <option key={fish} value={fish}>{fish}</option>
+                        ))}
+                      </select>
+
+                      {selectedFish && fishInfo && (
+                        <div className="mt-6 space-y-4">
+                          <div className="p-4 bg-blue-800/20 rounded-lg">
+                            <h3 className="text-xl font-semibold text-blue-300 mb-3">🎯 {selectedFish}</h3>
+                            
+                            {/* Best Times */}
+                            <div className="mb-4">
+                              <h4 className="text-lg font-medium text-blue-200 mb-2">⏰ Best Times to Fish</h4>
+                              <ul className="list-disc list-inside text-blue-100">
+                                {fishInfo.bestTimes.map((time, index) => (
+                                  <li key={index}>{time}</li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Best Temperatures */}
+                            <div className="mb-4">
+                              <h4 className="text-lg font-medium text-blue-200 mb-2">🌡️ Optimal Water Temperatures</h4>
+                              <div className="grid grid-cols-2 gap-2 text-blue-100">
+                                {Object.entries(fishInfo.bestTemperatures).map(([season, temp]) => (
+                                  <div key={season} className="text-sm">
+                                    <span className="font-medium capitalize">{season}:</span> {temp}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Lures */}
+                            <div className="mb-4">
+                              <h4 className="text-lg font-medium text-blue-200 mb-2">🎣 Recommended Lures</h4>
+                              <ul className="list-disc list-inside text-blue-100 text-sm">
+                                {fishInfo.lures.map((lure, index) => (
+                                  <li key={index}>{lure}</li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Bait */}
+                            <div>
+                              <h4 className="text-lg font-medium text-blue-200 mb-2">🪱 Best Bait Options</h4>
+                              <ul className="list-disc list-inside text-blue-100 text-sm">
+                                {fishInfo.bait.map((bait, index) => (
+                                  <li key={index}>{bait}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-blue-200">📍 Please select a state on the map first</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Quick Tips */}
+              <div className="mt-8 glass-effect rounded-lg p-6">
+                <h2 className="text-2xl font-semibold text-blue-300 mb-4">💡 Quick Fishing Tips</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 bg-blue-800/20 rounded-lg">
+                    <h3 className="font-medium text-blue-200 mb-2">🌅 Early Morning</h3>
+                    <p className="text-sm text-blue-100">Fish are often most active during low light conditions when they feed.</p>
+                  </div>
+                  <div className="p-4 bg-blue-800/20 rounded-lg">
+                    <h3 className="font-medium text-blue-200 mb-2">🌡️ Water Temperature</h3>
+                    <p className="text-sm text-blue-100">Different fish species prefer different temperature ranges for optimal feeding.</p>
+                  </div>
+                  <div className="p-4 bg-blue-800/20 rounded-lg">
+                    <h3 className="font-medium text-blue-200 mb-2">🎯 Match the Hatch</h3>
+                    <p className="text-sm text-blue-100">Use lures and bait that mimic the natural food sources in your fishing area.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Render the app
+      const container = document.getElementById('root');
+      const root = ReactDOM.createRoot(container);
+      root.render(<FishingApp />);
+    </script>
+  </body>
+</html>
